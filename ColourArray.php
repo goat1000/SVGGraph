@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2022 Graham Breach
+ * Copyright (C) 2019-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -28,14 +28,18 @@ class ColourArray implements \ArrayAccess {
 
   public function __construct($colours)
   {
-    $this->colours = $colours;
-    $this->count = count($colours);
+    $this->count = 0;
+    foreach($colours as $c)
+    {
+      $this->colours[] = is_array($c) ? $c : [$c];
+      ++$this->count;
+    }
   }
 
   /**
    * Not used by this class
    */
-  public function setup($count)
+  public function setup($count) : void
   {
     // count comes from array, not number of bars etc.
   }
@@ -43,8 +47,7 @@ class ColourArray implements \ArrayAccess {
   /**
    * always true, because it wraps around
    */
-  #[\ReturnTypeWillChange]
-  public function offsetExists($offset)
+  public function offsetExists($offset) : bool
   {
     return true;
   }
@@ -52,20 +55,18 @@ class ColourArray implements \ArrayAccess {
   /**
    * return the colour
    */
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : array
   {
     return $this->colours[$offset % $this->count];
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value) : void
   {
-    $this->colours[$offset % $this->count] = $value;
+    $this->colours[$offset % $this->count] =
+      is_array($value) ? $value : [$value];
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetUnset($offset)
+  public function offsetUnset($offset) : void
   {
     throw new \Exception('Unexpected offsetUnset');
   }

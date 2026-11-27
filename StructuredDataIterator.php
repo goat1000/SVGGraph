@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2022 Graham Breach
+ * Copyright (C) 2019-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -24,12 +24,8 @@ namespace Goat1000\SVGGraph;
 /**
  * For iterating over structured data
  */
-class StructuredDataIterator implements \Iterator {
+class StructuredDataIterator extends DataIterator {
 
-  private $data = 0;
-  private $dataset = 0;
-  private $position = 0;
-  private $count = 0;
   private $structure = null;
   private $key_field = 0;
   private $dataset_fields = [];
@@ -45,40 +41,20 @@ class StructuredDataIterator implements \Iterator {
     $this->dataset_fields = $structure['value'];
   }
 
-  #[\ReturnTypeWillChange]
-  public function current()
-  {
-    return $this->getItemByIndex($this->position);
-  }
-
-  #[\ReturnTypeWillChange]
-  public function key()
-  {
-    return $this->position;
-  }
-
-  #[\ReturnTypeWillChange]
-  public function next()
+  public function next() : void
   {
     ++$this->position;
   }
 
-  #[\ReturnTypeWillChange]
-  public function rewind()
+  public function rewind() : void
   {
     $this->position = 0;
-  }
-
-  #[\ReturnTypeWillChange]
-  public function valid()
-  {
-    return $this->position < $this->count;
   }
 
   /**
    * Returns an item by index
    */
-  public function getItemByIndex($index)
+  public function getItemByIndex($index) : ?DataItem
   {
     if(isset($this->data[$index])) {
       $key = $this->key_field === null ? $index : null;
@@ -91,7 +67,7 @@ class StructuredDataIterator implements \Iterator {
   /**
    * Returns an item by key
    */
-  public function getItemByKey($key)
+  public function getItemByKey($key) : ?DataItem
   {
     if($this->key_field === null) {
       if(isset($this->data[$key]))

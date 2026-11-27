@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2013-2022 Graham Breach
+ * Copyright (C) 2013-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -24,7 +24,7 @@ namespace Goat1000\SVGGraph;
 /**
  * Class for standard data
  */
-class Data implements \Countable, \ArrayAccess, \Iterator {
+class Data implements \Countable, \ArrayAccess, \IteratorAggregate {
 
   private $datasets = 0;
   private $data;
@@ -57,34 +57,22 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   }
 
   /**
-   * Implement Iterator interface to prevent iteration...
+   * Implement IteratorAggregate interface to prevent iteration
    */
-  private function notIterator()
+  public function getIterator() : \Traversable
   {
     throw new \Exception('Cannot iterate ' . __CLASS__);
   }
-  #[\ReturnTypeWillChange]
-  public function current() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function key() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function next() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function rewind() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function valid() { $this->notIterator(); }
 
   /**
    * ArrayAccess methods
    */
-  #[\ReturnTypeWillChange]
-  public function offsetExists($offset)
+  public function offsetExists($offset) : bool
   {
     return array_key_exists($offset, $this->data);
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : DataIterator
   {
     return new DataIterator($this->data, $offset);
   }
@@ -92,13 +80,11 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Don't allow writing to the data
    */
-  #[\ReturnTypeWillChange]
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value) : void
   {
     throw new \Exception('Read-only');
   }
-  #[\ReturnTypeWillChange]
-  public function offsetUnset($offset)
+  public function offsetUnset($offset) : void
   {
     throw new \Exception('Read-only');
   }
@@ -106,8 +92,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Countable method
    */
-  #[\ReturnTypeWillChange]
-  public function count()
+  public function count() : int
   {
     return $this->datasets;
   }
@@ -191,7 +176,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns TRUE if the keys are associative
    */
-  public function associativeKeys()
+  public function associativeKeys() : bool
   {
     if($this->assoc !== null)
       return $this->assoc;
@@ -205,7 +190,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the number of data items
    */
-  public function itemsCount($dataset = 0)
+  public function itemsCount($dataset = 0) : int
   {
     if($dataset < 0)
       $dataset = 0;
@@ -215,7 +200,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the min and max sum values
    */
-  public function getMinMaxSumValues($start = 0, $end = null)
+  public function getMinMaxSumValues($start = 0, $end = null) : array
   {
     if($start != 0 || ($end !== null && $end != 0))
       throw new \Exception('Dataset not found');
@@ -228,7 +213,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the min/max sum values for an array of datasets
    */
-  public function getMinMaxSumValuesFor($datasets)
+  public function getMinMaxSumValuesFor($datasets) : array
   {
     // Data class can't handle multiple datasets
     if(count($datasets) > 1)
@@ -244,7 +229,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns TRUE if the item exists, setting the $value
    */
-  public function getData($index, $name, &$value)
+  public function getData($index, $name, &$value) : bool
   {
     // base class doesn't support this, so always return false
     return false;
@@ -253,7 +238,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Doesn't return a structured data item
    */
-  public function getItem($index, $dataset = 0)
+  public function getItem($index, $dataset = 0) : ?DataItem
   {
     return null;
   }
@@ -261,7 +246,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Transforms the keys using a callback function
    */
-  public function rekey($callback)
+  public function rekey($callback) : bool
   {
     $new_data = [];
     $count = $invalid = 0;

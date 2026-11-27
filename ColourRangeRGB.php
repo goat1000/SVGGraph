@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2022 Graham Breach
+ * Copyright (C) 2019-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -45,8 +45,7 @@ class ColourRangeRGB extends ColourRange {
   /**
    * Return the colour from the range
    */
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : string
   {
     $c = max($this->count - 1, 1);
     $offset = $this->clamp($offset, 0, $c);

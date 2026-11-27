@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2022 Graham Breach
+ * Copyright (C) 2019-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -49,7 +49,7 @@ class ColourRangeHSL extends ColourRange {
   /**
    * Reverse direction of colour cycle
    */
-  public function reverse()
+  public function reverse() : void
   {
     $this->hdiff += $this->hdiff < 0 ? 360 : -360;
   }
@@ -57,8 +57,7 @@ class ColourRangeHSL extends ColourRange {
   /**
    * Return the colour from the range
    */
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : string
   {
     $c = max($this->count - 1, 1);
     $offset = $this->clamp($offset, 0, $c);
@@ -73,7 +72,7 @@ class ColourRangeHSL extends ColourRange {
   /**
    * Factory method creates an instance from RGB values
    */
-  public static function fromRgb($r1, $g1, $b1, $r2, $g2, $b2)
+  public static function fromRgb($r1, $g1, $b1, $r2, $g2, $b2) : ColourRangeHSL
   {
     list($h1, $s1, $l1) = ColourRangeHSL::rgbToHsl($r1, $g1, $b1);
     list($h2, $s2, $l2) = ColourRangeHSL::rgbToHsl($r2, $g2, $b2);
@@ -83,7 +82,7 @@ class ColourRangeHSL extends ColourRange {
   /**
    * Convert RGB to HSL (0-360, 0-1, 0-1)
    */
-  public static function rgbToHsl($r, $g, $b)
+  public static function rgbToHsl($r, $g, $b) : array
   {
     $r1 = ColourRangeHSL::clamp($r, 0, 255) / 255;
     $g1 = ColourRangeHSL::clamp($g, 0, 255) / 255;
@@ -112,7 +111,7 @@ class ColourRangeHSL extends ColourRange {
   /**
    * Convert HSL to RGB
    */
-  public static function hslToRgb($h, $s, $l)
+  public static function hslToRgb($h, $s, $l) : array
   {
     $h1 = ColourRangeHSL::clamp($h, 0, 360);
     $s1 = ColourRangeHSL::clamp($s, 0, 1);

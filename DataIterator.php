@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2013-2022 Graham Breach
+ * Copyright (C) 2013-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -26,10 +26,10 @@ namespace Goat1000\SVGGraph;
  */
 class DataIterator implements \Iterator {
 
-  private $data = 0;
-  private $dataset = 0;
-  private $position = 0;
-  private $count = 0;
+  protected $data = 0;
+  protected $dataset = 0;
+  protected $position = 0;
+  protected $count = 0;
 
   public function __construct(&$data, $dataset)
   {
@@ -41,34 +41,29 @@ class DataIterator implements \Iterator {
   /**
    * Iterator methods
    */
-  #[\ReturnTypeWillChange]
-  public function current()
+  public function current() : DataItem
   {
     return $this->getItemByIndex($this->position);
   }
 
-  #[\ReturnTypeWillChange]
-  public function key()
+  public function key() : int
   {
     return $this->position;
   }
 
-  #[\ReturnTypeWillChange]
-  public function next()
+  public function next() : void
   {
     ++$this->position;
     next($this->data[$this->dataset]);
   }
 
-  #[\ReturnTypeWillChange]
-  public function rewind()
+  public function rewind() : void
   {
     $this->position = 0;
     reset($this->data[$this->dataset]);
   }
 
-  #[\ReturnTypeWillChange]
-  public function valid()
+  public function valid() : bool
   {
     return $this->position < $this->count;
   }
@@ -76,7 +71,7 @@ class DataIterator implements \Iterator {
   /**
    * Returns an item by index
    */
-  public function getItemByIndex($index)
+  public function getItemByIndex($index) : ?DataItem
   {
     $slice = array_slice($this->data[$this->dataset], $index, 1, true);
     // use foreach to get key and value
@@ -88,7 +83,7 @@ class DataIterator implements \Iterator {
   /**
    * Returns an item by its key
    */
-  public function getItemByKey($key)
+  public function getItemByKey($key) : ?DataItem
   {
     if(isset($this->data[$this->dataset][$key]))
       return new DataItem($key, $this->data[$this->dataset][$key]);

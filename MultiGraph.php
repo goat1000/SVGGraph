@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2011-2022 Graham Breach
+ * Copyright (C) 2011-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -58,7 +58,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Sets the list of datasets that are enabled
    */
-  public function setEnabledDatasets($datasets)
+  public function setEnabledDatasets($datasets) : void
   {
     if($datasets === null)
       $datasets = range(0, $this->datasets - 1);
@@ -75,7 +75,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the list of enabled datasets
    */
-  public function getEnabledDatasets()
+  public function getEnabledDatasets() : array
   {
     return $this->enabled_datasets;
   }
@@ -91,8 +91,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Implement Iterator interface
    */
-  #[\ReturnTypeWillChange]
-  public function current()
+  public function current() : array
   {
     if($this->item_cache_pos != $this->position) {
       $this->item_cache[0] = $this->values[0]->getItemByIndex($this->position);
@@ -104,23 +103,19 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
     }
     return $this->item_cache;
   }
-  #[\ReturnTypeWillChange]
-  public function key()
+  public function key() : int
   {
     return $this->position;
   }
-  #[\ReturnTypeWillChange]
-  public function next()
+  public function next() : void
   {
     ++$this->position;
   }
-  #[\ReturnTypeWillChange]
-  public function rewind()
+  public function rewind() : void
   {
     $this->position = 0;
   }
-  #[\ReturnTypeWillChange]
-  public function valid()
+  public function valid() : bool
   {
     return $this->position < $this->itemsCount();
   }
@@ -128,14 +123,12 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * ArrayAccess methods
    */
-  #[\ReturnTypeWillChange]
-  public function offsetExists($offset)
+  public function offsetExists($offset) : bool
   {
     return ($offset >= 0 && $offset < $this->datasets);
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : DataIterator
   {
     return $this->values[$offset];
   }
@@ -143,13 +136,11 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Don't allow writing to the data
    */
-  #[\ReturnTypeWillChange]
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value) : void
   {
     throw new \Exception('Read-only');
   }
-  #[\ReturnTypeWillChange]
-  public function offsetUnset($offset)
+  public function offsetUnset($offset) : void
   {
     throw new \Exception('Read-only');
   }
@@ -157,8 +148,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Countable method
    */
-  #[\ReturnTypeWillChange]
-  public function count()
+  public function count() : int
   {
     return $this->datasets;
   }
@@ -166,7 +156,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the number of items
    */
-  public function itemsCount()
+  public function itemsCount() : int
   {
     // use -1 for all items
     return $this->values->itemsCount(-1);
@@ -253,7 +243,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the maximum sum value
    */
-  public function getMaxSumValue()
+  public function getMaxSumValue() : ?float
   {
     if($this->max_sum_value === null)
       $this->calcMinMaxSumValues();
@@ -263,7 +253,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the minimum sum value (the negative part)
    */
-  public function getMinSumValue()
+  public function getMinSumValue() : ?float
   {
     if($this->min_sum_value === null)
       $this->calcMinMaxSumValues();
@@ -274,7 +264,7 @@ class MultiGraph implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Calculates the minimum and maximum sum values
    */
-  public function calcMinMaxSumValues()
+  public function calcMinMaxSumValues() : void
   {
     list($this->min_sum_value, $this->max_sum_value) =
       $this->values->getMinMaxSumValuesFor($this->enabled_datasets);

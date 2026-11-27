@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2013-2022 Graham Breach
+ * Copyright (C) 2013-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -24,7 +24,7 @@ namespace Goat1000\SVGGraph;
 /**
  * Class for structured data
  */
-class StructuredData implements \Countable, \ArrayAccess, \Iterator {
+class StructuredData implements \Countable, \ArrayAccess, \IteratorAggregate {
 
   private $datasets = 0;
   private $key_field = 0;
@@ -148,7 +148,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
    * Converts plain Data to StructuredData
    */
   public static function convertFrom($values, $force_assoc, $datetime_keys,
-    $int_keys)
+    $int_keys) : StructuredData
   {
     if($values instanceof Data) {
       $new_data = [];
@@ -190,7 +190,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Sets up normal structured data from scatter_2d datasets
    */
-  private function scatter2DDatasets(&$data)
+  private function scatter2DDatasets(&$data) : void
   {
     $newdata = [];
     $key_field = $this->structure['key'];
@@ -218,34 +218,22 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   }
 
   /**
-   * Implement Iterator interface to prevent iteration...
+   * Implement IteratorAggregate interface to prevent iteration
    */
-  private function notIterator()
+  public function getIterator() : \Traversable
   {
     throw new \Exception('Cannot iterate ' . __CLASS__);
   }
-  #[\ReturnTypeWillChange]
-  public function current() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function key() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function next() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function rewind() { $this->notIterator(); }
-  #[\ReturnTypeWillChange]
-  public function valid() { $this->notIterator(); }
 
   /**
    * ArrayAccess methods
    */
-  #[\ReturnTypeWillChange]
-  public function offsetExists($offset)
+  public function offsetExists($offset) : bool
   {
     return array_key_exists($offset, $this->dataset_fields);
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetGet($offset)
+  public function offsetGet($offset) : StructuredDataIterator
   {
     return new StructuredDataIterator($this->data, $offset, $this->structure);
   }
@@ -253,13 +241,11 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Don't allow writing to the data
    */
-  #[\ReturnTypeWillChange]
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value) : void
   {
     throw new \Exception('Read-only');
   }
-  #[\ReturnTypeWillChange]
-  public function offsetUnset($offset)
+  public function offsetUnset($offset) : void
   {
     throw new \Exception('Read-only');
   }
@@ -267,8 +253,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Countable method
    */
-  #[\ReturnTypeWillChange]
-  public function count()
+  public function count() : int
   {
     return $this->datasets;
   }
@@ -394,7 +379,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns TRUE if the keys are associative
    */
-  public function associativeKeys()
+  public function associativeKeys() : bool
   {
     if($this->force_assoc)
       return true;
@@ -422,7 +407,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
    * Returns the number of data items in a dataset
    * If $dataset is -1, returns number of items across all datasets
    */
-  public function itemsCount($dataset = 0)
+  public function itemsCount($dataset = 0) : int
   {
     if($dataset == -1)
       return count($this->data);
@@ -441,7 +426,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
    * Returns TRUE if there are repeated keys
    * (also culls items without key field)
    */
-  public function repeatedKeys()
+  public function repeatedKeys() : bool
   {
     if($this->repeated_keys !== null)
       return $this->repeated_keys;
@@ -462,7 +447,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the min and max sum values for some datasets
    */
-  public function getMinMaxSumValues($start = 0, $end = null)
+  public function getMinMaxSumValues($start = 0, $end = null) : array
   {
     if($start >= $this->datasets || ($end !== null && $end >= $this->datasets))
       throw new \Exception('Dataset not found');
@@ -475,7 +460,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the min/max sum values for an array of datasets
    */
-  public function getMinMaxSumValuesFor($datasets)
+  public function getMinMaxSumValuesFor($datasets) : array
   {
     $min_stack = [];
     $max_stack = [];
@@ -505,7 +490,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns a structured data item
    */
-  public function getItem($index, $dataset = 0)
+  public function getItem($index, $dataset = 0) : ?StructuredDataItem
   {
     $index = (int)round($index);
     if(!isset($this->data[$index]))
@@ -519,7 +504,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns TRUE if the data field exists, setting $value
    */
-  public function getData($index, $name, &$value)
+  public function getData($index, $name, &$value) : bool
   {
     $index = (int)round($index);
     if(!isset($this->structure[$name]) || !isset($this->data[$index]))
@@ -560,7 +545,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Transforms the keys using a callback function
    */
-  public function rekey($callback)
+  public function rekey($callback) : bool
   {
     // use a tab character as the new key name
     $rekey_name = "\t";
@@ -594,7 +579,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Transforms values using a callback function
    */
-  public function revalue($datasets, $callback)
+  public function revalue($datasets, $callback) : bool
   {
     // $datasets is the number in the output
     $new_values = [];
@@ -628,7 +613,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Transform a row using a callback
    */
-  public function transform($callback, $dataset = 0)
+  public function transform($callback, $dataset = 0) : void
   {
     // build the list of fields for this dataset
     $tstruct = [];
@@ -662,7 +647,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Adds a field to the structure, if it doesn't already exist
    */
-  public function addField($name)
+  public function addField($name) : void
   {
     if(!array_key_exists($name, $this->structure))
       $this->structure[$name] = uniqid($name, true);
@@ -671,7 +656,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Adds a row to the data at end or at $insert position
    */
-  public function addRow(array $row, $insert = null)
+  public function addRow(array $row, $insert = null) : void
   {
     if($insert === null || $insert >= count($this->data)) {
       $this->data[] = $row;
@@ -683,7 +668,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Returns the structure array
    */
-  public function getStructure()
+  public function getStructure() : array
   {
     return $this->structure;
   }
@@ -691,7 +676,7 @@ class StructuredData implements \Countable, \ArrayAccess, \Iterator {
   /**
    * Sorts the data by the selected dataset values
    */
-  public function sort($dataset, $reverse)
+  public function sort($dataset, $reverse) : void
   {
     $key = $this->dataset_fields[$dataset];
     $field_sort = new FieldSort($key, $reverse);

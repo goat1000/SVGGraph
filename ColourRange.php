@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2019-2022 Graham Breach
+ * Copyright (C) 2019-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -31,7 +31,7 @@ abstract class ColourRange implements \ArrayAccess {
   /**
    * Sets up the length of the range
    */
-  public function setup($count)
+  public function setup($count) : void
   {
     $this->count = $count;
   }
@@ -39,20 +39,17 @@ abstract class ColourRange implements \ArrayAccess {
   /**
    * always true, because it wraps around
    */
-  #[\ReturnTypeWillChange]
-  public function offsetExists($offset)
+  public function offsetExists($offset) : bool
   {
     return true;
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value) : void
   {
     throw new \Exception('Unexpected offsetSet');
   }
 
-  #[\ReturnTypeWillChange]
-  public function offsetUnset($offset)
+  public function offsetUnset($offset) : void
   {
     throw new \Exception('Unexpected offsetUnset');
   }
@@ -60,7 +57,7 @@ abstract class ColourRange implements \ArrayAccess {
   /**
    * Clamps a value to range $min-$max
    */
-  protected static function clamp($val, $min, $max)
+  protected static function clamp($val, $min, $max) : float
   {
     return min($max, max($min, $val));
   }
