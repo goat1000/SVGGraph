@@ -197,7 +197,7 @@ class Data implements \Countable, \ArrayAccess, \Iterator {
       return $this->assoc;
 
     foreach(array_keys($this->data[0]) as $k)
-      if(!is_integer($k))
+      if(!is_int($k))
         return ($this->assoc = true);
     return ($this->assoc = false);
   }

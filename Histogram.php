@@ -1,6 +1,6 @@
 <?php
 /**
- * Copyright (C) 2015-2022 Graham Breach
+ * Copyright (C) 2015-2026 Graham Breach
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -78,7 +78,7 @@ class Histogram extends BarGraph {
           $scale = floor(log10($diff));
           $inc = pow(10, $scale);
           $d1 = $diff / $inc;
-          if(($inc != 1 || !is_integer($diff)) && $d1 < 4) {
+          if(($inc != 1 || !is_int($diff)) && $d1 < 4) {
             if($d1 < 3)
               $inc *= 0.2;
             else
