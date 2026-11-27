@@ -138,7 +138,7 @@ class BestFit {
    */
   protected function getRange($dataset)
   {
-    if($dataset == 'combined') {
+    if($dataset === 'combined') {
       $range = $this->graph->getOption('best_fit_combined_range');
     } else {
       $range = $this->graph->getOption(['best_fit_range', $dataset]);
